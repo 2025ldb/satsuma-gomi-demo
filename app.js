@@ -24,8 +24,9 @@ const ALIASES = [
   ["あきびん", ["空きびん"]],
 ];
 
-function hostedOnGitHub() {
-  return location.hostname.endsWith("github.io");
+function expandUrl() {
+  if (window.EXPAND_API) return window.EXPAND_API;
+  return "/api/expand";
 }
 
 function aliasTerms(query) {
@@ -192,8 +193,8 @@ function queueExpand() {
   extraTerms = [];
   expandError = "";
   const query = currentQuery();
-  if (query.length < 2 || hostedOnGitHub()) {
-    expandState = query.length < 2 ? "idle" : "ready";
+  if (query.length < 2) {
+    expandState = "idle";
     return;
   }
   expandState = "loading";
@@ -203,7 +204,7 @@ function queueExpand() {
 
 async function requestExpand(query, seq) {
   try {
-    const response = await fetch("/api/expand", {
+    const response = await fetch(expandUrl(), {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ query }),

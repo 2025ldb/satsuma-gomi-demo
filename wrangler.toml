@@ -1,0 +1,3 @@
+name = "satsuma-gomi-expand"
+main = "worker/index.js"
+compatibility_date = "2026-11-30"
