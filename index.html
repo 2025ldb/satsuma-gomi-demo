@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>さつま町 ごみの分別</title>
+  <meta name="description" content="さつま町のごみ分別表を品目名から探す研修用デモです。">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Shippori+Mincho:wght@500;600&family=Zen+Kaku+Gothic+New:wght@400;500;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect fill='%23143d2a' width='32' height='32'/%3E%3Cpath fill='%23e7f3ec' d='M8 10h16v3H8zm0 5h16v3H8zm0 5h10v3H8z'/%3E%3C/svg%3E">
+</head>
+<body>
+  <a class="skip" href="#results">検索結果へ</a>
+  <div class="sheet">
+    <header class="mast">
+      <div class="mast-row">
+        <p class="where">鹿児島県さつま町</p>
+        <p class="demo">研修用デモ</p>
+      </div>
+      <h1>ごみの分別</h1>
+      <p class="lede">出したいものの名前を入れると、分別と出し方が出ます。</p>
+    </header>
+
+    <div class="panel">
+    <form class="finder" role="search" id="finder">
+      <label class="finder-label" for="q">品目名で探す</label>
+      <div class="finder-box">
+        <svg class="finder-icon" viewBox="0 0 24 24" aria-hidden="true">
+          <circle cx="11" cy="11" r="6.25" fill="none" stroke="currentColor" stroke-width="2"></circle>
+          <path d="M16 16.5 20 20.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path>
+        </svg>
+        <input id="q" name="q" type="search" autocomplete="off" enterkeyhint="search" placeholder="例：ペットボトル、テレビ、電池">
+        <button type="button" id="clear" hidden>消す</button>
+      </div>
+    </form>
+
+    <div class="filters" id="filters" role="group" aria-label="分別区分で絞り込む"></div>
+    <p class="status" id="status" aria-live="polite"></p>
+
+    <ul class="results" id="results"></ul>
+    </div>
+
+    <footer class="colophon">
+      <p>さつま町公式サイトの分別表（2023年3月22日更新）を検索できるようにした研修用のデモです。言い換えは Gemini に聞き、分別と出し方は公式の表から表示しています。出し方に迷ったら、町民環境課 環境センター係（0996-53-0013）に確認してください。</p>
+      <p><a href="https://www.satsuma-net.jp/soshiki/yakuba/1006/1/gomidashi_kensaku/241.html">公式の分別検索ページ</a></p>
+    </footer>
+  </div>
+  <script src="app.js"></script>
+</body>
+</html>
