@@ -18,8 +18,23 @@ let expandSeq = 0;
 let expandTimer = 0;
 
 const ALIASES = [
-  ["ラジカセ", "ラジオカセット"],
+  ["ラジカセ", ["ラジオカセット"]],
+  ["あきかん", ["空き缶", "缶"]],
+  ["でんち", ["電池", "乾電池"]],
+  ["あきびん", ["空きびん"]],
 ];
+
+function hostedOnGitHub() {
+  return location.hostname.endsWith("github.io");
+}
+
+function aliasTerms(query) {
+  const key = keyOf(query);
+  if (!key) return [];
+  return ALIASES
+    .filter(([from]) => key.includes(keyOf(from)))
+    .flatMap(([, terms]) => terms);
+}
 
 function keyOf(value) {
   return value
@@ -32,9 +47,7 @@ function keyOf(value) {
 function queryKeys(query) {
   const key = keyOf(query);
   if (!key) return [];
-  const extra = ALIASES
-    .filter(([from]) => key.includes(keyOf(from)))
-    .map(([, to]) => keyOf(to));
+  const extra = aliasTerms(query).map((term) => keyOf(term));
   const fromGemini = extraTerms.map((term) => keyOf(term)).filter(Boolean);
   return [...new Set([key, ...extra, ...fromGemini])];
 }
@@ -157,14 +170,18 @@ function describe(query, foundCount) {
     ? `${label}は${count}件です。`
     : `${label}に合う品目はありません。短い言葉で試してください。`;
   if (!query) return base;
-  if (expandState === "loading") return `${base}言い換えています。`;
-  if (expandState === "error" && expandError === "no_credit") {
+  const useful = [...aliasTerms(query), ...extraTerms]
+    .filter((term) => keyOf(term) && keyOf(term) !== keyOf(query));
+  const unique = [...new Set(useful)];
+  if (expandState === "loading" && !unique.length) return `${base}言い換えています。`;
+  if (expandState === "error" && expandError === "no_credit" && !unique.length) {
     return `${base}言い換え用の利用枠がないため、入力した言葉だけで探しています。`;
   }
-  if (expandState === "error") return `${base}言い換えは使えなかったので、入力した言葉だけで探しています。`;
-  const useful = extraTerms.filter((term) => keyOf(term) && keyOf(term) !== keyOf(query));
-  if (expandState === "ready" && useful.length) {
-    const quoted = useful.map((term) => `「${term}」`).join("");
+  if (expandState === "error" && !unique.length) {
+    return `${base}言い換えは使えなかったので、入力した言葉だけで探しています。`;
+  }
+  if (unique.length && expandState !== "loading") {
+    const quoted = unique.map((term) => `「${term}」`).join("");
     return `「${query}」を${quoted}としても探しました。${count}件です。`;
   }
   return base;
@@ -175,8 +192,8 @@ function queueExpand() {
   extraTerms = [];
   expandError = "";
   const query = currentQuery();
-  if (query.length < 2) {
-    expandState = "idle";
+  if (query.length < 2 || hostedOnGitHub()) {
+    expandState = query.length < 2 ? "idle" : "ready";
     return;
   }
   expandState = "loading";

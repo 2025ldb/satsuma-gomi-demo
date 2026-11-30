@@ -9,7 +9,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent
 PORT = 8765
-MODELS = ("gemini-3.5-flash-lite", "gemini-3.1-flash-lite", "gemini-2.5-flash-lite")
+MODELS = ("gemini-3.5-flash-lite", "gemini-3.8-flash")
 CACHE = {}
 WORKING_MODEL = {"name": MODELS[0]}
 
@@ -146,7 +146,7 @@ def expand(query):
             else:
                 last_error = "api_error"
             print(f"Gemini {model} HTTP {error.code}: {detail[:180]}", flush=True)
-            if error.code not in (404, 400):
+            if error.code in (401, 403):
                 break
         except Exception as error:
             last_error = "api_error"
